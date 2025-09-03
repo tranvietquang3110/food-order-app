@@ -1,0 +1,71 @@
+<div
+  class="group overflow-hidden border-0 shadow-lg hover:shadow-2xl transition-all duration-300 hover:-translate-y-2 bg-white rounded-lg"
+>
+  <div class="relative overflow-hidden">
+    <img
+      [src]="food.imageUrl"
+      [alt]="food.name"
+      class="w-full h-60 object-cover group-hover:scale-110 transition-transform duration-500"
+    />
+    <div
+      class="absolute top-4 left-4 px-3 py-1 rounded-full text-sm font-medium text-white"
+      [ngStyle]="{ 'background-color': food.label.color }"
+    >
+      {{ food.label.name }}
+    </div>
+    <div class="mb-3">
+      <span
+        class="absolute bottom-4 left-4 inline-block bg-gray-100 text-emerald-700 px-3 py-1 rounded-full text-sm font-medium"
+      >
+        {{ food.genre.name }}
+      </span>
+    </div>
+    <div
+      class="absolute top-4 right-4 bg-white/90 backdrop-blur-sm rounded-full p-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+    >
+      <i class="fas fa-plus text-emerald-600"></i>
+    </div>
+  </div>
+
+  <div class="p-6">
+    <div class="flex items-start justify-between mb-3">
+      <h3
+        class="text-xl font-bold text-slate-800 group-hover:text-emerald-600 transition-colors"
+      >
+        {{ food.name }}
+      </h3>
+      <span class="text-lg font-bold text-emerald-600">{{ food.price }}</span>
+    </div>
+
+    <p class="text-slate-600 text-sm mb-4 leading-relaxed">
+      {{ food.description }}
+    </p>
+
+    <div class="flex items-center gap-4 mb-4 text-sm text-slate-500">
+      <!-- <div class="flex items-center gap-1">
+        <i class="fas fa-star text-yellow-400"></i>
+        <span>{{ rating }}</span>
+      </div> -->
+      <div class="flex items-center gap-1">
+        <i class="fas fa-clock"></i>
+        <span>{{ food.duration }}</span>
+      </div>
+    </div>
+
+    <div class="flex gap-3">
+      <button
+        (click)="addToCart()"
+        class="flex-1 border border-emerald-200 text-emerald-600 hover:bg-emerald-50 hover:border-emerald-300 bg-transparent py-2 rounded-md text-sm"
+      >
+        <i class="fas fa-shopping-cart mr-2"></i>
+        Thêm vào giỏ
+      </button>
+      <button
+        (click)="buyNow()"
+        class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white shadow-lg py-2 rounded-md text-sm"
+      >
+        Đặt ngay
+      </button>
+    </div>
+  </div>
+</div>

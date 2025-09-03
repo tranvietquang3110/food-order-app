@@ -1,0 +1,42 @@
+<main class="max-w-7xl mx-auto px-4 py-12">
+  <div class="mb-8">
+    <h1 class="text-3xl font-bold text-slate-800 mb-2">Món Ăn Đặc Sản</h1>
+    <p class="text-slate-600">Khám phá hương vị truyền thống Việt Nam</p>
+  </div>
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+    <app-food-card *ngFor="let food of foods" [food]="food"> </app-food-card>
+  </div>
+</main>
+<div
+  *ngIf="showJoinModal"
+  class="fixed inset-0 bg-black/50 flex items-center justify-center z-50"
+>
+  <div class="bg-white rounded-lg shadow-xl w-96 p-6">
+    <h2 class="text-lg font-bold mb-4">Tham gia đơn hàng nhóm</h2>
+
+    <label class="block mb-2 text-sm">Họ</label>
+    <input
+      [(ngModel)]="lastName"
+      type="text"
+      class="w-full border px-3 py-2 rounded mb-3"
+      placeholder="Nhập họ"
+    />
+
+    <label class="block mb-2 text-sm">Tên</label>
+    <input
+      [(ngModel)]="firstName"
+      type="text"
+      class="w-full border px-3 py-2 rounded mb-4"
+      placeholder="Nhập tên"
+    />
+
+    <div class="flex justify-end gap-2">
+      <button
+        (click)="joinTeamOrder()"
+        class="px-3 py-1.5 rounded bg-emerald-600 text-white hover:bg-emerald-700"
+      >
+        Tham gia
+      </button>
+    </div>
+  </div>
+</div>

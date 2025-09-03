@@ -1,0 +1,6 @@
+export enum OrderStatus {
+  NOT_CHECKED_OUT = 'NOT_CHECKED_OUT',
+  IN_PROGRESS = 'IN_PROGRESS',
+  SHIPPING = 'SHIPPING',
+  COMPLETED = 'COMPLETED',
+}

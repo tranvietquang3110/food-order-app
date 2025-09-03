@@ -1,0 +1,241 @@
+<div
+  class="fixed inset-y-0 right-0 w-108 bg-white shadow-2xl transform transition-transform duration-300 z-50"
+  [class.translate-x-full]="!isOpen"
+>
+  <div class="flex flex-col h-full">
+    <!-- Header -->
+    @if (!order || (order && !order.teamOrder)) {
+    <div class="px-6 pt-6">
+      <button
+        (click)="enableTeamOrder()"
+        class="px-3 py-1.5 rounded bg-slate-800 text-white hover:bg-slate-900 text-sm disabled:opacity-50"
+        title="Chuyển đơn hiện tại thành đơn nhóm"
+      >
+        Tạo đơn hàng nhóm
+      </button>
+    </div>
+    }
+    <!-- Share panel -->
+    <div *ngIf="showSharePanel" class="px-6">
+      <div class="mt-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4">
+        <div class="flex items-start gap-3">
+          <i class="fas fa-user-friends text-emerald-600 mt-1"></i>
+          <div class="flex-1">
+            <div class="font-medium text-emerald-800">Đơn nhóm đã bật</div>
+            <p class="text-sm text-emerald-700">
+              Chia sẻ link này cho mọi người để cùng đặt món:
+            </p>
+            <div class="mt-3 flex items-center gap-2">
+              <input
+                type="text"
+                class="flex-1 px-3 py-2 border border-emerald-200 rounded bg-white"
+                [value]="shareLink"
+                readonly
+                (click)="selectAll($event)"
+              />
+              <button
+                (click)="copyShareLink()"
+                class="px-3 py-2 rounded bg-emerald-600 text-white hover:bg-emerald-700"
+              >
+                {{ copied ? "Đã copy" : "Copy" }}
+              </button>
+            </div>
+            <div *ngIf="copied" class="text-xs text-emerald-700 mt-2">
+              Đã copy vào clipboard!
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div
+      *ngIf="order?.teamOrder && isOwner()"
+      class="flex items-center gap-2 px-6 mt-2"
+    >
+      <button
+        *ngIf="!order?.orderLocked"
+        (click)="lockOrder()"
+        class="px-3 py-1.5 rounded bg-slate-800 text-white hover:bg-slate-900 text-sm"
+        title="Khóa đơn, mọi người không thể chỉnh sửa"
+      >
+        Khóa
+      </button>
+
+      <button
+        *ngIf="order?.orderLocked"
+        (click)="unlockOrder()"
+        class="px-3 py-1.5 rounded bg-indigo-600 text-white hover:bg-indigo-700 text-sm"
+        title="Mở khóa để mọi người tiếp tục chỉnh sửa"
+      >
+        Mở khóa
+      </button>
+
+      <button
+        (click)="disableTeamOrder()"
+        class="px-3 py-1.5 rounded bg-red-600 text-white hover:bg-red-700 text-sm"
+        title="Tắt đơn nhóm (giữ lại item của owner)"
+      >
+        Tắt đơn nhóm
+      </button>
+    </div>
+    <div
+      class="flex items-center justify-between p-6 border-b border-slate-200"
+    >
+      <h2 class="text-xl font-bold text-slate-800">
+        Giỏ hàng của bạn
+        <span
+          *ngIf="order?.teamOrder"
+          class="ml-2 text-xs px-2 py-1 rounded bg-emerald-50 text-emerald-700"
+        >
+          Đơn nhóm
+        </span>
+        <span
+          *ngIf="order?.orderLocked"
+          class="ml-2 text-xs px-2 py-1 rounded bg-amber-50 text-amber-700"
+          title="Đơn đã khóa, chỉ owner mới có thể mở khóa"
+        >
+          Đã khóa
+        </span>
+      </h2>
+
+      <!-- Actions chỉ hiện khi là đơn nhóm + là owner -->
+    </div>
+
+    <!-- Items -->
+    <div class="flex-1 overflow-y-auto p-6">
+      <div
+        *ngIf="
+          !order || !order.orderItemList || order.orderItemList.length == 0
+        "
+        class="text-center py-12"
+      >
+        <i class="fas fa-shopping-cart text-slate-300 text-4xl mb-4"></i>
+        <p class="text-slate-500">Giỏ hàng của bạn đang trống</p>
+      </div>
+
+      <div
+        *ngIf="order && order.orderItemList && order.orderItemList.length > 0"
+        class="space-y-4"
+      >
+        <!-- <div
+          *ngFor="let item of order.orderItemList"
+          class="flex items-center gap-4 p-4 bg-slate-50 rounded-lg"
+        >
+          <img
+            [src]="item.food.imageUrl"
+            [alt]="item.food.name"
+            class="w-16 h-16 object-cover rounded-lg"
+          />
+          <div class="flex-1">
+            <h3 class="font-medium text-slate-800">{{ item.food.name }}</h3>
+            <p class="text-sm text-slate-500">{{ item.food.genre.name }}</p>
+            <p class="text-emerald-600 font-medium">
+              {{ item.price | number }}₫
+            </p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button
+              (click)="updateQuantity(item.food.foodId, -1)"
+              class="h-8 w-8 border border-slate-300 rounded flex items-center justify-center"
+            >
+              <i class="fas fa-minus text-xs"></i>
+            </button>
+            <span class="w-8 text-center font-medium">{{ item.quantity }}</span>
+            <button
+              (click)="updateQuantity(item.food.foodId, 1)"
+              class="h-8 w-8 border border-slate-300 rounded flex items-center justify-center"
+            >
+              <i class="fas fa-plus text-xs"></i>
+            </button>
+            <button
+              (click)="removeFromCart(item.food.foodId)"
+              class="h-8 w-8 text-red-500 hover:text-red-700 hover:bg-red-50 rounded flex items-center justify-center"
+            >
+              <i class="fas fa-times text-xs"></i>
+            </button>
+          </div>
+        </div> -->
+        <div *ngFor="let group of groupedItems" class="mb-6">
+          <h3 class="text-sm font-semibold text-slate-600 mb-2">
+            {{ group.userName }}
+          </h3>
+
+          <div class="space-y-3">
+            <div
+              *ngFor="let item of group.items"
+              class="flex items-center gap-4 p-4 bg-slate-50 rounded-lg"
+            >
+              <img
+                [src]="item.food.imageUrl"
+                [alt]="item.food.name"
+                class="w-16 h-16 object-cover rounded-lg"
+              />
+              <div class="flex-1">
+                <h3 class="font-medium text-slate-800">{{ item.food.name }}</h3>
+                <p class="text-sm text-slate-500">{{ item.food.genre.name }}</p>
+                <p class="text-emerald-600 font-medium">
+                  {{ item.price | number }}₫
+                </p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button
+                  [disabled]="!canModify(item)"
+                  (click)="
+                    updateQuantity(item.food.foodId, -1, item.user.userId)
+                  "
+                  class="h-8 w-8 border border-slate-300 rounded flex items-center justify-center"
+                >
+                  <i class="fas fa-minus text-xs"></i>
+                </button>
+                <span class="w-8 text-center font-medium">{{
+                  item.quantity
+                }}</span>
+                <button
+                  [disabled]="!canModify(item)"
+                  (click)="
+                    updateQuantity(item.food.foodId, 1, item.user.userId)
+                  "
+                  class="h-8 w-8 border border-slate-300 rounded flex items-center justify-center"
+                >
+                  <i class="fas fa-plus text-xs"></i>
+                </button>
+                <button
+                  [disabled]="!canModify(item)"
+                  (click)="removeFromCart(item.food.foodId, item.user.userId)"
+                  class="h-8 w-8 text-red-500 hover:text-red-700 hover:bg-red-50 rounded flex items-center justify-center"
+                >
+                  <i class="fas fa-times text-xs"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div
+      *ngIf="order && order.orderItemList && order.orderItemList.length > 0"
+      class="border-t border-slate-200 p-6"
+    >
+      <div class="flex items-center justify-between mb-4">
+        <span class="text-lg font-medium text-slate-800">Tổng cộng:</span>
+        <span class="text-xl font-bold text-emerald-600">
+          {{ getTotalPrice() | number }}₫
+        </span>
+      </div>
+      <button
+        *ngIf="isOwner()"
+        class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2 rounded"
+      >
+        Đặt hàng ({{ getTotalItems() }} món)
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Overlay -->
+<div
+  *ngIf="isOpen"
+  class="fixed inset-0 bg-black/50 z-40"
+  (click)="onClose()"
+></div>

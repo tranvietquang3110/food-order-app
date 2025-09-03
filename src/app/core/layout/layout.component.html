@@ -1,0 +1,18 @@
+<div class="min-h-screen bg-gradient-to-br from-emerald-50 to-white">
+  <app-header></app-header>
+  <router-outlet></router-outlet>
+</div>
+
+<app-order-management
+  *ngIf="sharedOrderId as oid; else normalMode"
+  [sharedOrderId]="oid"
+  [isOpen]="(orderManagementService.panelOpen$ | async) === true"
+  (close)="orderManagementService.closePanel()"
+></app-order-management>
+
+<ng-template #normalMode>
+  <app-order-management
+    [isOpen]="(orderManagementService.panelOpen$ | async) === true"
+    (close)="orderManagementService.closePanel()"
+  ></app-order-management>
+</ng-template>
